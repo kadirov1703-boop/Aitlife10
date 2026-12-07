@@ -12,16 +12,19 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - name: Unzip project
+      - name: Find project
         run: |
-          echo "Files in repo:"; ls -la
-          ls *.zip || { echo "ERROR: в репозитории нет zip-файла"; exit 1; }
-          mkdir project
-          for z in *.zip; do unzip -o "$z" -d project; done
-          P=$(find project -name package.json -not -path '*/node_modules/*' | head -n1)
-          [ -n "$P" ] || { echo "ERROR: package.json не найден в архиве"; ls -R project | head -50; exit 1; }
+          ls -la
+          if ls *.zip >/dev/null 2>&1; then
+            mkdir project
+            for z in *.zip; do unzip -o "$z" -d project; done
+            P=$(find project -name package.json -not -path '*/node_modules/*' | head -n1)
+          else
+            P=$(find . -name package.json -not -path '*/node_modules/*' | head -n1)
+          fi
+          [ -n "$P" ] || { echo "ERROR: package.json не найден"; ls -R | head -60; exit 1; }
           echo "PROJECT_DIR=$(dirname "$P")" >> $GITHUB_ENV
-          echo "Project folder: $(dirname "$P")"; ls -la "$(dirname "$P")"
+          echo "Project: $(dirname "$P")"
 
       - uses: actions/setup-node@v4
         with:
