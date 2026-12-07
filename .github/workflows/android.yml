@@ -14,12 +14,14 @@ jobs:
 
       - name: Unzip project
         run: |
+          echo "Files in repo:"; ls -la
+          ls *.zip || { echo "ERROR: в репозитории нет zip-файла"; exit 1; }
           mkdir project
           for z in *.zip; do unzip -o "$z" -d project; done
-          echo "PROJECT_DIR=$(dirname "$(find project -name package.json -not -path '*/node_modules/*' | head -n1)")" >> $GITHUB_ENV
-
-      - name: Show app build marker
-        run: grep -o "BUILD='v[0-9]*'" "$PROJECT_DIR/www/index.html" || echo "marker not found"
+          P=$(find project -name package.json -not -path '*/node_modules/*' | head -n1)
+          [ -n "$P" ] || { echo "ERROR: package.json не найден в архиве"; ls -R project | head -50; exit 1; }
+          echo "PROJECT_DIR=$(dirname "$P")" >> $GITHUB_ENV
+          echo "Project folder: $(dirname "$P")"; ls -la "$(dirname "$P")"
 
       - uses: actions/setup-node@v4
         with:
@@ -31,12 +33,6 @@ jobs:
           java-version: 21
 
       - uses: gradle/actions/setup-gradle@v4
-
-      - name: Keep the same debug signing key between builds
-        uses: actions/cache@v4
-        with:
-          path: ~/.android/debug.keystore
-          key: aitlife-debug-keystore
 
       - name: Build
         working-directory: ${{ env.PROJECT_DIR }}
