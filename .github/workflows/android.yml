@@ -42,7 +42,7 @@ jobs:
         run: |
           npm install
           npx cap add android
-          cp -r icons/res/* android/app/src/main/res/
+          cp -r icons/res/* android/app/src/main/res/ || true
           printf '<?xml version="1.0" encoding="utf-8"?><resources><color name="ic_launcher_background">#0B0618</color></resources>' > android/app/src/main/res/values/ic_launcher_background.xml
           sed -i 's#<application#<uses-permission android:name="android.permission.VIBRATE"/>\n    <application#' android/app/src/main/AndroidManifest.xml
           npx cap sync android
